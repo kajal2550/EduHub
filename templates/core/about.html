@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}About EduHub | Modern E-Learning Platform{% endblock %}
+
+{% block content %}
+<div class="hero" style="padding: 4rem 2rem; margin-bottom: 3rem;">
+    <div class="badge badge-info" style="margin-bottom: 1rem;"><i class="fa-solid fa-graduation-cap"></i> Transform Your Career</div>
+    <h1>About <span class="gradient-text">EduHub</span></h1>
+    <p>EduHub is an interactive, next-generation online learning platform built to help students, developers, and creators master software engineering, Python, Django, database systems, and modern frontend technologies.</p>
+</div>
+
+<div class="grid-3" style="margin-bottom: 4rem;">
+    <div class="card" style="padding: 2rem; text-align: center;">
+        <i class="fa-solid fa-laptop-code" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+        <h3>Interactive Curriculum</h3>
+        <p style="color: var(--text-secondary); margin-top: 0.5rem;">Learn through structured video modules, hands-on code examples, and practical real-world projects.</p>
+    </div>
+    <div class="card" style="padding: 2rem; text-align: center;">
+        <i class="fa-solid fa-chalkboard-user" style="font-size: 2.5rem; color: var(--secondary); margin-bottom: 1rem;"></i>
+        <h3>Expert Instructors</h3>
+        <p style="color: var(--text-secondary); margin-top: 0.5rem;">Courses engineered by senior developers and technology instructors with industry experience.</p>
+    </div>
+    <div class="card" style="padding: 2rem; text-align: center;">
+        <i class="fa-solid fa-certificate" style="font-size: 2.5rem; color: var(--success); margin-bottom: 1rem;"></i>
+        <h3>Project Assignments</h3>
+        <p style="color: var(--text-secondary); margin-top: 0.5rem;">Submit coding homework, receive personalized instructor feedback, and track your learning progress.</p>
+    </div>
+</div>
+
+<div class="card" style="padding: 2.5rem; margin-bottom: 3rem;">
+    <h2 style="margin-bottom: 1rem;"><i class="fa-solid fa-rocket" style="color: var(--primary);"></i> Our Tech Stack & Engine</h2>
+    <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1.5rem;">
+        EduHub is powered by a high-performance Python 3 & Django framework architecture. Key features include:
+    </p>
+    <ul style="list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+        <li style="display: flex; align-items: center; gap: 0.75rem;"><i class="fa-solid fa-check-circle" style="color: var(--success);"></i> Robust Django ORM Models & Migrations</li>
+        <li style="display: flex; align-items: center; gap: 0.75rem;"><i class="fa-solid fa-check-circle" style="color: var(--success);"></i> Role-Based Permissions (Students & Instructors)</li>
+        <li style="display: flex; align-items: center; gap: 0.75rem;"><i class="fa-solid fa-check-circle" style="color: var(--success);"></i> CSRF-Protected Dynamic Forms & Validation</li>
+        <li style="display: flex; align-items: center; gap: 0.75rem;"><i class="fa-solid fa-check-circle" style="color: var(--success);"></i> Session Tracking & Cookie Theme Customization</li>
+    </ul>
+</div>
+{% endblock %}

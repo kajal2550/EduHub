@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}403 - Permission Denied | EduHub{% endblock %}
+
+{% block content %}
+<div class="hero" style="padding: 5rem 2rem;">
+    <h1 style="font-size: 5rem;" class="gradient-text">403</h1>
+    <h2>Access Restricted</h2>
+    <p>You do not have the required permissions to view this resource.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary"><i class="fa-solid fa-house"></i> Return to Homepage</a>
+</div>
+{% endblock %}

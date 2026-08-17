@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load course_tags %}
+
+{% block title %}{{ course.title }} | EduHub Platform{% endblock %}
+
+{% block content %}
+<!-- Course Hero Banner -->
+<div class="card" style="padding: 2.5rem; margin-bottom: 2.5rem; position: relative; overflow: hidden;">
+    <div style="display: grid; grid-template-columns: 1fr 340px; gap: 2rem; align-items: center;">
+        <div>
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                <span class="badge badge-info">{{ course.category.name }}</span>
+                {{ course.level|level_badge }}
+            </div>
+            <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">{{ course.title }}</h1>
+            <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 1.5rem;">{{ course.description }}</p>
+            
+            <div style="display: flex; gap: 2rem; align-items: center; font-size: 0.95rem; color: var(--text-muted);">
+                <span><i class="fa-solid fa-user-tie" style="color: var(--primary);"></i> Instructor: <strong>{{ course.instructor.get_full_name|default:course.instructor.username }}</strong></span>
+                <span><i class="fa-solid fa-layer-group" style="color: var(--primary);"></i> Lessons: <strong>{{ lessons.count }}</strong></span>
+                <span><i class="fa-solid fa-dollar-sign" style="color: var(--success);"></i> Price: <strong>{% if course.price == 0 %}Free{% else %}${{ course.price }}{% endif %}</strong></span>
+            </div>
+        </div>
+
+        <!-- Action / Enrollment Card -->
+        <div class="card" style="padding: 1.5rem; text-align: center; background: var(--bg-glass);">
+            <img src="{{ course.thumbnail_url }}" alt="{{ course.title }}" style="width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 1.25rem;">
+            
+            {% if is_enrolled %}
+                <div class="alert alert-success" style="margin-bottom: 1rem; justify-content: center; font-size: 0.9rem;">
+                    <i class="fa-solid fa-circle-check"></i> You are enrolled in this course!
+                </div>
+                {% if lessons.first %}
+                    <a href="{% url 'lesson_detail' course.slug lessons.first.id %}" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        <i class="fa-solid fa-play"></i> Start Learning Now
+                    </a>
+                {% endif %}
+            {% else %}
+                {% if user.is_authenticated %}
+                    <a href="{% url 'enroll_course' course.id %}" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        <i class="fa-solid fa-graduation-cap"></i> Enroll Now
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}?next={% url 'course_detail' course.slug %}" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        Login to Enroll
+                    </a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="grid-2" style="grid-template-columns: 2fr 1fr; margin-bottom: 3rem;">
+    <!-- Course Lessons List -->
+    <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+            <h2><i class="fa-solid fa-list-ol" style="color: var(--primary);"></i> Lesson Curriculum</h2>
+            {% if user.is_authenticated and course.instructor == user or user.is_staff %}
+                <a href="{% url 'lesson_create' course.id %}" class="btn btn-outline btn-sm"><i class="fa-solid fa-plus"></i> Add Lesson</a>
+            {% endif %}
+        </div>
+
+        <div class="card" style="padding: 1rem;">
+            {% for lesson in lessons %}
+                <div style="padding: 1rem; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="font-weight: 700; color: var(--primary); margin-right: 0.5rem;">Lesson {{ lesson.order }}:</span>
+                        {% if is_enrolled or course.instructor == user or user.is_staff %}
+                            <a href="{% url 'lesson_detail' course.slug lesson.id %}" style="font-weight: 600;">{{ lesson.title }}</a>
+                        {% else %}
+                            <span style="color: var(--text-secondary);">{{ lesson.title }}</span>
+                        {% endif %}
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span style="font-size: 0.85rem; color: var(--text-muted);"><i class="fa-solid fa-clock"></i> {{ lesson.duration_mins|format_minutes }}</span>
+                        {% if is_enrolled or course.instructor == user or user.is_staff %}
+                            <a href="{% url 'lesson_detail' course.slug lesson.id %}" class="btn btn-outline btn-sm">Watch</a>
+                        {% else %}
+                            <i class="fa-solid fa-lock" style="color: var(--text-muted);" title="Enroll to unlock"></i>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <p style="padding: 1.5rem; text-align: center; color: var(--text-secondary);">No lessons published yet for this course.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Course Assignments Section -->
+    <div>
+        <h2 style="margin-bottom: 1.25rem;"><i class="fa-solid fa-clipboard-check" style="color: var(--secondary);"></i> Course Assignments</h2>
+        <div class="card" style="padding: 1.25rem;">
+            {% for assignment in assignments %}
+                <div style="padding: 0.85rem 0; border-bottom: 1px solid var(--border-color);">
+                    <h4 style="margin-bottom: 0.35rem;"><a href="{% url 'assignment_detail' assignment.id %}">{{ assignment.title }}</a></h4>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+                        <span>Max Points: {{ assignment.max_points }}</span>
+                        <span>Due: {{ assignment.due_date|date:"N j" }}</span>
+                    </div>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'assignment_detail' assignment.id %}" class="btn btn-outline btn-sm" style="margin-top: 0.65rem; width: 100%; justify-content: center;">
+                            Submit Assignment
+                        </a>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p style="color: var(--text-secondary); text-align: center; padding: 1rem;">No assignments posted for this course.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

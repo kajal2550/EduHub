@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account (Sign Up) | EduHub Platform{% endblock %}
+
+{% block content %}
+<div style="max-width: 540px; margin: 2rem auto;">
+    <div class="card" style="padding: 2.5rem;">
+        <h2 style="margin-bottom: 0.5rem; text-align: center;"><i class="fa-solid fa-user-plus" style="color: var(--primary);"></i> Create New EduHub Account</h2>
+        <p style="color: var(--text-secondary); text-align: center; margin-bottom: 2rem;">Sign up to get access to interactive courses, assignments, and certificates.</p>
+
+        <form method="POST" action="{% url 'register' %}">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="help-text">{{ field.help_text }}</div>{% endif %}
+                    {% for error in field.errors %}
+                        <div class="error-msg"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem; padding: 0.85rem; font-size: 1rem;">
+                <i class="fa-solid fa-paper-plane"></i> Sign Up & Send Verification OTP
+            </button>
+        </form>
+
+        <div style="margin-top: 1.5rem; text-align: center; font-size: 0.95rem; color: var(--text-secondary); border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+            Already registered an account? <a href="{% url 'login' %}" style="color: var(--primary); font-weight: 700;">Login Here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

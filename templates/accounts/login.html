@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | EduHub Platform{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 2rem auto;">
+    <div class="card" style="padding: 2.5rem;">
+        <h2 style="margin-bottom: 0.5rem; text-align: center;"><i class="fa-solid fa-right-to-bracket" style="color: var(--primary);"></i> Account Login</h2>
+        <p style="color: var(--text-secondary); text-align: center; margin-bottom: 2rem;">Sign in to your registered EduHub Account</p>
+
+        {% if show_signup_prompt %}
+            <div class="alert alert-warning" style="margin-bottom: 1.5rem; justify-content: center; text-align: center;">
+                <div>
+                    <strong>No Account Found!</strong><br>
+                    Please create an account first by clicking <a href="{% url 'register' %}" style="text-decoration: underline; font-weight: 700;">Sign Up Here</a>.
+                </div>
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label">Username or Email Address</label>
+                <input type="text" name="username" class="form-control" placeholder="username or email@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                    <label class="form-label" style="margin-bottom: 0;">Password</label>
+                    <a href="{% url 'forgot_password' %}" style="font-size: 0.85rem; color: var(--primary); text-decoration: none; font-weight: 500;">Forgot Password?</a>
+                </div>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 1rem; padding: 0.8rem;">
+                <i class="fa-solid fa-shield-halved"></i> Login with 2-Factor OTP
+            </button>
+        </form>
+
+        <div style="margin-top: 1.5rem; text-align: center; font-size: 0.95rem; color: var(--text-secondary); border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+            Don't have an account yet? <a href="{% url 'register' %}" style="color: var(--primary); font-weight: 700;">Sign Up / Register Here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}500 - Server Error | EduHub{% endblock %}
+
+{% block content %}
+<div class="hero" style="padding: 5rem 2rem;">
+    <h1 style="font-size: 5rem;" class="gradient-text">500</h1>
+    <h2>Internal Server Error</h2>
+    <p>We encountered an unexpected error on our server. Our team has been notified.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary"><i class="fa-solid fa-house"></i> Return to Homepage</a>
+</div>
+{% endblock %}

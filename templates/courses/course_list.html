@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load course_tags %}
+
+{% block title %}Course Catalogue | EduHub Platform{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <h1>Course Catalogue</h1>
+        <p style="color: var(--text-secondary);">Explore interactive Django & Web Development courses.</p>
+    </div>
+    {% if user.is_authenticated and user.profile.role == 'instructor' %}
+        <a href="{% url 'course_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Create New Course</a>
+    {% endif %}
+</div>
+
+<!-- Search & Filter Bar (Unit II URL Query Params) -->
+<div class="card" style="padding: 1.5rem; margin-bottom: 2.5rem;">
+    <form method="GET" action="{% url 'course_list' %}" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+        <div style="flex: 2; min-width: 240px;">
+            <input type="text" name="q" class="form-control" placeholder="Search by title, topic, or keyword..." value="{{ search_query }}">
+        </div>
+
+        <div style="flex: 1; min-width: 180px;">
+            <select name="category" class="form-control">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="flex: 1; min-width: 160px;">
+            <select name="level" class="form-control">
+                <option value="">All Difficulty Levels</option>
+                <option value="beginner" {% if selected_level == 'beginner' %}selected{% endif %}>Beginner</option>
+                <option value="intermediate" {% if selected_level == 'intermediate' %}selected{% endif %}>Intermediate</option>
+                <option value="advanced" {% if selected_level == 'advanced' %}selected{% endif %}>Advanced</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Filter</button>
+        {% if search_query or selected_category or selected_level %}
+            <a href="{% url 'course_list' %}" class="btn btn-outline">Clear Filters</a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Course Grid -->
+<div class="grid-3">
+    {% for course in courses %}
+        <div class="card">
+            <img src="{{ course.thumbnail_url }}" alt="{{ course.title }}" class="card-img">
+            <div class="card-body">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <span class="badge badge-info">{{ course.category.name }}</span>
+                    {{ course.level|level_badge }}
+                </div>
+                <h3 class="card-title"><a href="{% url 'course_detail' course.slug %}">{{ course.title }}</a></h3>
+                <p class="card-desc">{{ course.description|truncatewords:18 }}</p>
+                <div class="card-meta">
+                    <span><i class="fa-solid fa-user"></i> {{ course.instructor.get_full_name|default:course.instructor.username }}</span>
+                    <span style="font-weight: 700; color: var(--success); font-size: 1.1rem;">
+                        {% if course.price == 0 %}FREE{% else %}${{ course.price }}{% endif %}
+                    </span>
+                </div>
+                <a href="{% url 'course_detail' course.slug %}" class="btn btn-outline btn-sm" style="margin-top: 1rem; width: 100%; justify-content: center;">
+                    View Course Details
+                </a>
+            </div>
+        </div>
+    {% empty %}
+        <div class="card" style="padding: 3rem; text-align: center; grid-column: 1 / -1;">
+            <i class="fa-solid fa-folder-open" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+            <h3>No courses match your criteria.</h3>
+            <p style="color: var(--text-secondary);">Try adjusting your search query or filters.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

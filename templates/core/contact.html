@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact & Feedback - Django Form Demo | EduHub{% endblock %}
+
+{% block content %}
+<div style="max-width: 650px; margin: 0 auto;">
+    <div class="card" style="padding: 2.5rem;">
+        <h2 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-paper-plane" style="color: var(--primary);"></i> Contact & Inquiries</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 2rem;">Demonstrating Unit IV Django Forms, CSRF Protection, and POST-Redirect-GET Pattern.</p>
+
+        <form method="POST" action="{% url 'contact' %}">
+            <!-- Unit IV: CSRF Token requirement -->
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label" for="id_name">Your Full Name</label>
+                <input type="text" id="id_name" name="name" class="form-control" placeholder="e.g. John Doe" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_email">Email Address</label>
+                <input type="email" id="id_email" name="email" class="form-control" placeholder="student@eduhub.edu" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_subject">Subject</label>
+                <input type="text" id="id_subject" name="subject" class="form-control" placeholder="Question regarding INT253 syllabus" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="id_message">Message Content</label>
+                <textarea id="id_message" name="message" rows="5" class="form-control" placeholder="Write your query here..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                <i class="fa-solid fa-paper-plane"></i> Submit Message (POST)
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

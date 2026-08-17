@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Real-Time Developer Feed & Open Source Repos | EduHub{% endblock %}
+
+{% block content %}
+<div class="hero" style="padding: 3rem 1.5rem; margin-bottom: 2.5rem;">
+    <div class="badge badge-success" style="margin-bottom: 1rem;"><i class="fa-solid fa-bolt"></i> Real-Time Live REST API Integration</div>
+    <h1>Live Developer Stream & <span class="gradient-text">Open Source Hub</span></h1>
+    <p>Fetching real-time articles, tutorials, and open-source repositories dynamically from Dev.to and GitHub APIs.</p>
+    
+    <!-- Topic Filter Pills -->
+    <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem;">
+        <a href="?tag=python" class="btn {% if selected_tag == 'python' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Python</a>
+        <a href="?tag=django" class="btn {% if selected_tag == 'django' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Django</a>
+        <a href="?tag=webdev" class="btn {% if selected_tag == 'webdev' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Web Dev</a>
+        <a href="?tag=javascript" class="btn {% if selected_tag == 'javascript' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">JavaScript</a>
+        <a href="?tag=database" class="btn {% if selected_tag == 'database' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Databases</a>
+    </div>
+</div>
+
+<!-- Real-Time Live Articles from Dev.to API -->
+<section style="margin-bottom: 4rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2><i class="fa-brands fa-dev" style="color: var(--primary);"></i> Live Real-Time Technical Articles (Dev.to API)</h2>
+        <span class="badge badge-info"><i class="fa-solid fa-wifi"></i> Live API Stream</span>
+    </div>
+
+    <div class="grid-3">
+        {% for article in articles %}
+            <div class="card">
+                <img src="{{ article.cover_image }}" alt="{{ article.title }}" class="card-img" style="height: 160px;">
+                <div class="card-body">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
+                        <img src="{{ article.author_avatar }}" alt="{{ article.author_name }}" style="width: 28px; height: 28px; border-radius: 50%;">
+                        <span style="font-size: 0.85rem; color: var(--text-secondary);">{{ article.author_name }}</span>
+                    </div>
+
+                    <h3 class="card-title" style="font-size: 1.15rem; line-height: 1.3;"><a href="{{ article.url }}" target="_blank" rel="noopener">{{ article.title }}</a></h3>
+                    <p class="card-desc" style="font-size: 0.88rem;">{{ article.description|truncatewords:14 }}</p>
+                    
+                    <div class="card-meta">
+                        <span><i class="fa-solid fa-heart" style="color: var(--secondary);"></i> {{ article.reactions_count }}</span>
+                        <span><i class="fa-solid fa-clock"></i> {{ article.reading_time }} min read</span>
+                        <a href="{{ article.url }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Read Article <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="card" style="padding: 2rem; text-align: center; grid-column: 1 / -1;">
+                <p>Unable to fetch live articles from Dev.to API at the moment.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Real-Time Live GitHub Repositories from GitHub API -->
+<section style="margin-bottom: 3.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2><i class="fa-brands fa-github" style="color: var(--text-primary);"></i> Trending Learning Repositories (GitHub REST API)</h2>
+        <span class="badge badge-success"><i class="fa-solid fa-code-fork"></i> Real-Time Repos</span>
+    </div>
+
+    <div class="grid-3">
+        {% for repo in repos %}
+            <div class="card" style="padding: 1.5rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <img src="{{ repo.owner_avatar }}" alt="{{ repo.owner }}" style="width: 24px; height: 24px; border-radius: 50%;">
+                        <span style="font-size: 0.85rem; color: var(--text-muted);">{{ repo.owner }}</span>
+                    </div>
+                    <span class="badge badge-warning"><i class="fa-solid fa-star"></i> {{ repo.stars }}</span>
+                </div>
+
+                <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;"><a href="{{ repo.html_url }}" target="_blank" rel="noopener">{{ repo.name }}</a></h3>
+                <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.25rem; flex: 1;">{{ repo.description|truncatewords:16 }}</p>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 0.75rem; font-size: 0.8rem; color: var(--text-muted);">
+                    <span><i class="fa-solid fa-code"></i> {{ repo.language }}</span>
+                    <span><i class="fa-solid fa-code-branch"></i> {{ repo.forks }} forks</span>
+                    <a href="{{ repo.html_url }}" target="_blank" rel="noopener" style="color: var(--primary); font-weight: 600;">View Code <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="card" style="padding: 2rem; text-align: center; grid-column: 1 / -1;">
+                <p>Unable to fetch GitHub repositories at the moment.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

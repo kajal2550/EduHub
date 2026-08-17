@@ -1,0 +1,432 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ current_theme }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EduHub - Modern Online Learning & Skill Development{% endblock %}</title>
+    <meta name="description" content="EduHub is an interactive online learning platform for Python, Web Development, Databases, and Software Engineering.">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Glassmorphic Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <!-- Left Section: Logo -->
+            <div class="nav-left">
+                <a href="{% url 'home' %}" class="brand">
+                    <i class="fa-solid fa-graduation-cap"></i> EduHub
+                </a>
+            </div>
+            
+            <!-- Center Section: Navigation Links -->
+            <ul class="nav-center-links">
+                <li><a href="{% url 'home' %}" class="nav-link">Home</a></li>
+                <li><a href="{% url 'course_list' %}" class="nav-link">Courses</a></li>
+                <li><a href="{% url 'live_feed' %}" class="nav-link">Tech Feed</a></li>
+                <li><a href="{% url 'about' %}" class="nav-link">About Us</a></li>
+                <li><a href="{% url 'contact' %}" class="nav-link">Contact</a></li>
+                
+                {% if user.is_authenticated %}
+                    {% if user.profile.role == 'instructor' or user.is_staff %}
+                        <li><a href="{% url 'instructor_dashboard' %}" class="nav-link"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+                        <li><a href="{% url 'course_create' %}" class="nav-link"><i class="fa-solid fa-plus"></i> New Course</a></li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+
+            <!-- Right Section: Action Buttons -->
+            <ul class="nav-right-actions">
+                {% if user.is_authenticated %}
+                    <!-- Notification Bell Dropdown -->
+                    <li class="notification-dropdown-wrapper">
+                        <a href="#" class="notification-bell-btn" onclick="event.preventDefault();">
+                            <i class="fa-regular fa-bell"></i>
+                            <!-- Glowing Notification Dot -->
+                            <span class="notification-dot"></span>
+                        </a>
+                        <div class="notification-menu">
+                            <!-- Gradient Header -->
+                            <div class="notif-header">
+                                <div class="notif-header-left">
+                                    <div class="notif-icon-ring">
+                                        <i class="fa-solid fa-bell"></i>
+                                    </div>
+                                    <span>Notifications</span>
+                                </div>
+                                <span class="notif-badge-count">2 new</span>
+                            </div>
+
+                            <!-- Items List -->
+                            <div class="notif-items-list">
+                                <!-- Item 1 -->
+                                <div class="notif-card notif-card-success">
+                                    <div class="notif-card-accent"></div>
+                                    <div class="notif-card-icon notif-icon-success">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                    </div>
+                                    <div class="notif-card-body">
+                                        <p class="notif-card-title">Profile updated successfully!</p>
+                                        <span class="notif-card-time"><i class="fa-regular fa-clock"></i> Just now</span>
+                                    </div>
+                                    <div class="notif-card-unread-dot"></div>
+                                </div>
+                                <!-- Item 2 -->
+                                <div class="notif-card notif-card-primary">
+                                    <div class="notif-card-accent"></div>
+                                    <div class="notif-card-icon notif-icon-primary">
+                                        <i class="fa-solid fa-graduation-cap"></i>
+                                    </div>
+                                    <div class="notif-card-body">
+                                        <p class="notif-card-title">Welcome to EduHub dashboard!</p>
+                                        <span class="notif-card-time"><i class="fa-regular fa-clock"></i> 10 mins ago</span>
+                                    </div>
+                                    <div class="notif-card-unread-dot"></div>
+                                </div>
+                            </div>
+
+                            <!-- Footer -->
+                            <div class="notif-footer">
+                                <a href="{% url 'profile' %}" class="notif-footer-link">
+                                    View all notifications <i class="fa-solid fa-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+
+                    <!-- Theme Toggle Button -->
+                    <li>
+                        <a href="{% url 'toggle_theme' %}" class="notification-bell-btn" title="Toggle Light/Dark Theme" style="width: 36px; height: 36px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center;">
+                            {% if current_theme == 'dark' %}
+                                <i class="fa-solid fa-sun" style="color: #f59e0b; font-size: 0.95rem;"></i>
+                            {% else %}
+                                <i class="fa-solid fa-moon" style="color: #6366f1; font-size: 0.95rem;"></i>
+                            {% endif %}
+                        </a>
+                    </li>
+
+                    <!-- User Profile Pill Badge -->
+                    <li>
+                        <a href="{% url 'profile' %}" class="user-profile-pill" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.85rem; background: var(--bg-glass); border-radius: 20px; border: 1px solid var(--border-color); font-weight: 600; color: var(--text-primary); font-size: 0.9rem;">
+                            {% if user.profile.avatar %}
+                                <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" style="width: 22px; height: 22px; border-radius: 50%; object-fit: cover;">
+                            {% else %}
+                                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80" alt="{{ user.username }}" style="width: 22px; height: 22px; border-radius: 50%; object-fit: cover;">
+                            {% endif %}
+                            {{ user.username }}
+                        </a>
+                    </li>
+                {% else %}
+                    <li><a href="{% url 'login' %}" class="nav-link">Login</a></li>
+                    <li><a href="{% url 'register' %}" class="btn btn-primary btn-sm" style="border-radius: 20px;">Get Started</a></li>
+                    
+                    <!-- Theme Toggle Button (Guest) -->
+                    <li>
+                        <a href="{% url 'toggle_theme' %}" class="notification-bell-btn" title="Toggle Light/Dark Theme" style="width: 36px; height: 36px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center;">
+                            {% if current_theme == 'dark' %}
+                                <i class="fa-solid fa-sun" style="color: #f59e0b; font-size: 0.95rem;"></i>
+                            {% else %}
+                                <i class="fa-solid fa-moon" style="color: #6366f1; font-size: 0.95rem;"></i>
+                            {% endif %}
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Floating Flash Toast Messages -->
+    {% if messages %}
+        <div class="messages-container" id="messagesContainer">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}" role="alert">
+                    {% if message.tags == 'success' %}
+                        <i class="fa-solid fa-circle-check"></i>
+                    {% elif message.tags == 'error' or message.tags == 'danger' %}
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    {% else %}
+                        <i class="fa-solid fa-circle-info"></i>
+                    {% endif %}
+                    <div style="font-weight: 500; font-size: 0.92rem;">{{ message }}</div>
+                    <button class="alert-close-btn" onclick="dismissToast(this.parentElement)" title="Dismiss message">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+        <script>
+            function dismissToast(element) {
+                element.style.opacity = '0';
+                element.style.transform = 'translateX(100px)';
+                setTimeout(() => {
+                    element.remove();
+                    const container = document.getElementById('messagesContainer');
+                    if (container && container.children.length === 0) {
+                        container.remove();
+                    }
+                }, 300);
+            }
+            // Auto hide messages after 5 seconds
+            document.addEventListener('DOMContentLoaded', () => {
+                const toasts = document.querySelectorAll('.messages-container .alert');
+                toasts.forEach(toast => {
+                    setTimeout(() => {
+                        if (toast) dismissToast(toast);
+                    }, 5000);
+                });
+            });
+        </script>
+    {% endif %}
+
+    <!-- Main Dynamic Content Block with Video Background -->
+    <main class="main-wrapper" style="position: relative; overflow: hidden;">
+        <!-- Background Video -->
+        <video class="page-bg-video" id="bgVideo" autoplay muted loop playsinline>
+            <source src="{% static 'videos/bg-tech.mp4' %}" type="video/mp4">
+        </video>
+        <script>document.getElementById('bgVideo').playbackRate = 0.35;</script>
+        <!-- Video Overlay for readability -->
+        <div class="page-bg-video-overlay"></div>
+        <!-- Actual Content -->
+        <div style="position: relative; z-index: 2;">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer style="background: var(--bg-secondary); border-top: 1px solid var(--border-color); padding: 4rem 2rem 2.5rem; margin-top: auto;">
+        <div style="max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 3rem; margin-bottom: 3rem;">
+            <!-- Column 1: Brand & Info -->
+            <div style="grid-column: span 2;">
+                <a href="{% url 'home' %}" class="brand" style="display: flex; align-items: center; gap: 0.75rem; font-size: 1.6rem; font-weight: 800; margin-bottom: 1.25rem; width: fit-content;">
+                    <i class="fa-solid fa-graduation-cap"></i> EduHub
+                </a>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem; max-width: 450px;">
+                    EduHub is a premier online learning environment built for code mastering. Learn Web Development, database architecture, and Python with hands-on labs and real API feeds.
+                </p>
+                <div style="display: flex; gap: 1.25rem; font-size: 1.25rem; color: var(--text-secondary);">
+                    <a href="#" style="transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'"><i class="fa-brands fa-github"></i></a>
+                    <a href="#" style="transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'"><i class="fa-brands fa-linkedin"></i></a>
+                    <a href="#" style="transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" style="transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'"><i class="fa-brands fa-youtube"></i></a>
+                </div>
+            </div>
+            <!-- Column 2: Navigation Links -->
+            <div>
+                <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1.25rem; font-family: 'Outfit', sans-serif;">Quick Links</h4>
+                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem;">
+                    <li><a href="{% url 'home' %}" style="color: var(--text-secondary); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'">Home Portal</a></li>
+                    <li><a href="{% url 'course_list' %}" style="color: var(--text-secondary); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'">Course Catalogue</a></li>
+                    <li><a href="{% url 'live_feed' %}" style="color: var(--text-secondary); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'">APIs Live Feed</a></li>
+                    <li><a href="{% url 'about' %}" style="color: var(--text-secondary); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'">Our Mission</a></li>
+                    <li><a href="{% url 'contact' %}" style="color: var(--text-secondary); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'">Contact Support</a></li>
+                </ul>
+            </div>
+            <!-- Column 3: Skill Tracks -->
+            <div>
+                <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1.25rem; font-family: 'Outfit', sans-serif;">Skill Categories</h4>
+                <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem;">
+                    <li><a href="{% url 'course_list' %}?category=python-programming" style="color: var(--text-secondary); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'">Python Programming</a></li>
+                    <li><a href="{% url 'course_list' %}?category=web-development" style="color: var(--text-secondary); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'">Web Development</a></li>
+                    <li><a href="{% url 'course_list' %}?category=database-systems" style="color: var(--text-secondary); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'">Database Systems</a></li>
+                    <li><a href="{% url 'course_list' %}?category=software-engineering" style="color: var(--text-secondary); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'">Software Engineering</a></li>
+                </ul>
+            </div>
+            <!-- Column 4: Newsletter -->
+            <div>
+                <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1.25rem; font-family: 'Outfit', sans-serif;">Join Newsletter</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.25rem; line-height: 1.5;">
+                    Stay updated with new skill tracks, dynamic labs, and coding updates.
+                </p>
+                <form style="display: flex; gap: 0.5rem;" onsubmit="event.preventDefault(); alert('Subscribed to newsletter!');">
+                    <input type="email" placeholder="Email address" required style="padding: 0.6rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-glass); color: var(--text-primary); font-size: 0.85rem; width: 100%; outline: none; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border-color)'">
+                    <button class="btn btn-primary" type="submit" style="padding: 0.6rem 1.15rem; border-radius: var(--radius-sm); font-size: 0.85rem;"><i class="fa-solid fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+        
+        <div style="max-width: 1280px; margin: 0 auto; border-top: 1px solid var(--border-color); padding-top: 1.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+            <div>
+                <p>&copy; 2026 EduHub Learning Platform. All Rights Reserved.</p>
+                <p style="margin-top: 0.35rem; font-size: 0.75rem;">Engineered with Django 6.1, Pillow Dynamic Avatars, SQLite, and Glassmorphic Custom Styles.</p>
+            </div>
+            <div style="display: flex; gap: 1.5rem;">
+                <a href="#" style="transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">Privacy Policy</a>
+                <a href="#" style="transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">Terms of Service</a>
+                <a href="#" style="transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-muted)'">Cookie Settings</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- AI Chatbot Assistant Widget -->
+    <div class="ai-chat-widget">
+        <!-- Toggle Button -->
+        <button class="ai-chat-btn" id="aiChatToggle" title="Ask EduHub AI Assistant">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+        </button>
+        
+        <!-- Chat Window -->
+        <div class="ai-chat-window" id="aiChatWindow">
+            <!-- Header -->
+            <div class="ai-chat-header">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 0.95rem;">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; font-family: 'Outfit', sans-serif;">EduHub AI Assistant</h4>
+                        <span style="font-size: 0.7rem; color: rgba(255,255,255,0.85); display: flex; align-items: center; gap: 0.25rem;">
+                            <span style="width: 6px; height: 6px; background: #10b981; border-radius: 50%; display: inline-block;"></span> Active & Online
+                        </span>
+                    </div>
+                </div>
+                <button style="background: transparent; border: none; color: #ffffff; cursor: pointer; font-size: 1.1rem; padding: 0.25rem; display: flex; align-items: center; justify-content: center;" id="aiChatClose">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <!-- Chat Body (Messages) -->
+            <div class="ai-chat-body" id="aiChatBody">
+                <div class="chat-message bot">
+                    Hello! 👋 I'm your EduHub AI assistant. Ask me anything about our Python/Django courses, syllabus, profile updates, or password resets!
+                </div>
+            </div>
+
+            <!-- Preset Options -->
+            <div class="ai-preset-options">
+                <div class="preset-chip" data-question="What python courses are there?">🐍 Python Course</div>
+                <div class="preset-chip" data-question="How to edit my profile?">📝 Update Profile</div>
+                <div class="preset-chip" data-question="How to reset my password?">🔑 Reset Password</div>
+                <div class="preset-chip" data-question="Tell me about Django tracks">🌐 Django Tracks</div>
+            </div>
+            
+            <!-- Footer Form -->
+            <form class="ai-chat-footer" id="aiChatForm" autocomplete="off">
+                <input type="text" class="ai-chat-input" id="aiChatInput" placeholder="Type a message..." required>
+                <button type="submit" class="ai-chat-send">
+                    <i class="fa-solid fa-paper-plane" style="font-size: 0.85rem;"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    <script>
+        // AI Chatbot Logic
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggleBtn = document.getElementById('aiChatToggle');
+            const closeBtn = document.getElementById('aiChatClose');
+            const chatWindow = document.getElementById('aiChatWindow');
+            const chatForm = document.getElementById('aiChatForm');
+            const chatInput = document.getElementById('aiChatInput');
+            const chatBody = document.getElementById('aiChatBody');
+            const presetChips = document.querySelectorAll('.preset-chip');
+
+            // Toggle Window
+            if (toggleBtn && chatWindow) {
+                toggleBtn.addEventListener('click', () => {
+                    chatWindow.classList.toggle('open');
+                    if (chatWindow.classList.contains('open')) {
+                        chatInput.focus();
+                    }
+                });
+            }
+
+            if (closeBtn && chatWindow) {
+                closeBtn.addEventListener('click', () => {
+                    chatWindow.classList.remove('open');
+                });
+            }
+
+            // Preset option chips click
+            presetChips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const question = chip.getAttribute('data-question');
+                    addUserMessage(question);
+                    getAIResponse(question);
+                });
+            });
+
+            // Form Submit Event
+            if (chatForm) {
+                chatForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const query = chatInput.value.trim();
+                    if (!query) return;
+
+                    addUserMessage(query);
+                    chatInput.value = '';
+                    getAIResponse(query);
+                });
+            }
+
+            function addUserMessage(text) {
+                const msg = document.createElement('div');
+                msg.classList.add('chat-message', 'user');
+                msg.innerText = text;
+                chatBody.appendChild(msg);
+                scrollToBottom();
+            }
+
+            function addBotMessage(text, isHtml = false) {
+                const msg = document.createElement('div');
+                msg.classList.add('chat-message', 'bot');
+                if (isHtml) {
+                    msg.innerHTML = text;
+                } else {
+                    msg.innerText = text;
+                }
+                chatBody.appendChild(msg);
+                scrollToBottom();
+            }
+
+            function showTypingIndicator() {
+                const indicator = document.createElement('div');
+                indicator.classList.add('chat-message', 'bot');
+                indicator.id = 'aiTypingIndicator';
+                indicator.innerHTML = '<i class="fa-solid fa-ellipsis fa-bounce"></i> AI is typing...';
+                chatBody.appendChild(indicator);
+                scrollToBottom();
+            }
+
+            function removeTypingIndicator() {
+                const indicator = document.getElementById('aiTypingIndicator');
+                if (indicator) {
+                    indicator.remove();
+                }
+            }
+
+            function scrollToBottom() {
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }
+
+            function getAIResponse(query) {
+                showTypingIndicator();
+                
+                // Simulate AI response delay
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    const cleanQuery = query.toLowerCase();
+
+                    if (cleanQuery.includes('python')) {
+                        addBotMessage("We offer a 'Python Fundamentals for Modern Developers' (beginner level) covering loops, lists, objects, and modules! You can enroll from the Courses tab.");
+                    } else if (cleanQuery.includes('profile') || cleanQuery.includes('edit') || cleanQuery.includes('marks') || cleanQuery.includes('class')) {
+                        addBotMessage("You can update your personal & academic details (Father's/Mother's name, DOB, address, 10th/12th marks, and college details) directly in the Profile settings: <a href='/accounts/profile/' style='color: var(--primary); text-decoration: underline; font-weight: 600;'>My Profile Settings</a>.");
+                    } else if (cleanQuery.includes('django') || cleanQuery.includes('web')) {
+                        addBotMessage("Our Web Development track offers premium courses in Django architecture, custom filters, SQL query optimization, and Glassmorphism design system. This EduHub platform itself is built on Django 6.1!");
+                    } else if (cleanQuery.includes('reset') || cleanQuery.includes('password') || cleanQuery.includes('forgot')) {
+                        addBotMessage("If you forgot your password, you can request an OTP sent directly to your Gmail inbox via the <a href='/accounts/forgot-password/' style='color: var(--primary); text-decoration: underline; font-weight: 600;'>Forgot Password Page</a>. Enter it and set a new password.");
+                    } else if (cleanQuery.includes('hi') || cleanQuery.includes('hello') || cleanQuery.includes('hey')) {
+                        addBotMessage("Hello there! How can I help you today? Ask me about courses, updating profile details, or forgot password OTPs!");
+                    } else {
+                        addBotMessage("Fascinating question! I recommend exploring our courses in detail or visiting the <a href='/courses/' style='color: var(--primary); text-decoration: underline; font-weight: 600;'>Course Catalogue</a> to start your learning journey.");
+                    }
+                }, 1000);
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

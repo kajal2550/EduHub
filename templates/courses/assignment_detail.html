@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% load course_tags %}
+
+{% block title %}{{ assignment.title }} | EduHub Platform{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem;">
+    <a href="{% url 'course_detail' course.slug %}" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-left"></i> Back to Course</a>
+</div>
+
+<div class="grid-2" style="grid-template-columns: 1fr 1fr;">
+    <!-- Assignment Info -->
+    <div class="card" style="padding: 2rem;">
+        <span class="badge badge-info" style="margin-bottom: 0.75rem;">{{ course.title }}</span>
+        <h1 style="font-size: 1.8rem; margin-bottom: 1rem;">{{ assignment.title }}</h1>
+        
+        <div style="display: flex; gap: 1.5rem; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            <span><i class="fa-solid fa-award"></i> Max Points: <strong>{{ assignment.max_points }}</strong></span>
+            <span><i class="fa-solid fa-calendar-day"></i> Due: <strong>{{ assignment.due_date|date:"F j, Y, g:i a" }}</strong></span>
+        </div>
+
+        <h4 style="margin-bottom: 0.5rem;">Instructions:</h4>
+        <div style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 1.5rem;">
+            {{ assignment.description|linebreaks }}
+        </div>
+
+        {% if submission and submission.grade is not None %}
+            <div style="background: var(--bg-glass); padding: 1.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                <h4>Instructor Grade & Feedback:</h4>
+                <div style="margin: 0.5rem 0;">
+                    Grade: {{ submission.grade|grade_badge }}
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;">Feedback: {{ submission.feedback|default:"No feedback recorded." }}</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Student Submission Form (Unit IV CSRF & Forms) -->
+    <div class="card" style="padding: 2rem;">
+        <h2 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-upload" style="color: var(--primary);"></i> Submission Portal</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Submit your solution code or text writeup below.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label class="form-label">{{ form.content.label }}</label>
+                {{ form.content }}
+                {% for error in form.content.errors %}
+                    <div class="error-msg"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                <i class="fa-solid fa-paper-plane"></i> {% if submission %}Update Submission{% else %}Submit Homework{% endif %}
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

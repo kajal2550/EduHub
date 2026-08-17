@@ -1,0 +1,472 @@
+{% extends 'base.html' %}
+{% load course_tags %}
+
+{% block title %}{{ user.username }}'s Dashboard | EduHub{% endblock %}
+
+{% block content %}
+<!-- Dashboard Welcome Banner -->
+<div class="card" style="padding: 2.5rem; margin-bottom: 2.5rem; background: linear-gradient(135deg, #4f46e5 0%, #ec4899 100%); border: none; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; color: #ffffff; position: relative; overflow: hidden; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.35); flex-wrap: wrap;">
+    <!-- Decorative Glowing Circle in Background -->
+    <div style="position: absolute; width: 300px; height: 300px; background: rgba(255, 255, 255, 0.15); filter: blur(55px); border-radius: 50%; top: -100px; right: -50px; pointer-events: none;"></div>
+    <div style="position: absolute; width: 150px; height: 150px; background: rgba(255, 255, 255, 0.1); filter: blur(35px); border-radius: 50%; bottom: -50px; left: -50px; pointer-events: none;"></div>
+    
+    <div style="position: relative; z-index: 1; flex: 1; min-width: 280px;">
+        <h1 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; color: #ffffff; text-shadow: 0 2px 4px rgba(0,0,0,0.15);">
+            Welcome back, <span style="background: linear-gradient(to right, #ffffff, #ffe4e6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">{{ user.first_name|default:user.username }}</span>! 👋
+        </h1>
+        <p style="color: rgba(255, 255, 255, 0.9); font-size: 1.1rem; max-width: 600px; font-weight: 500; margin: 0; line-height: 1.5;">
+            Manage your learning journey, view active courses, and update your profile settings.
+        </p>
+    </div>
+    
+    <div style="position: relative; z-index: 1; flex-shrink: 0; min-width: 160px; margin-left: auto;">
+        {% if profile.role == 'student' %}
+            <div style="text-align: center; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 1.25rem 2rem; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.28); box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);">
+                <div style="font-size: 2.75rem; font-weight: 850; color: #ffffff; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,0.15);">{{ enrollments|length }}</div>
+                <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.95); font-weight: 700; margin-top: 0.5rem;">Enrolled Courses</div>
+            </div>
+        {% else %}
+            <div style="text-align: center; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 1.25rem 2rem; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.28); box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);">
+                <div style="font-size: 2.75rem; font-weight: 850; color: #ffffff; line-height: 1; text-shadow: 0 2px 4px rgba(0,0,0,0.15);">{{ created_courses|length }}</div>
+                <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.95); font-weight: 700; margin-top: 0.5rem;">Courses Created</div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+
+<div class="grid-2" style="grid-template-columns: 350px 1fr; margin-bottom: 3rem; gap: 2rem;">
+    <!-- Sidebar Profile Details -->
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+        <!-- Primary User Card -->
+        <div class="card" style="padding: 2rem; text-align: center;">
+            <div style="position: relative; width: 130px; height: 130px; margin: 0 auto 1.5rem;">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="{{ user.username }}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid var(--primary); box-shadow: var(--shadow-md);">
+                {% else %}
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=250&q=80" alt="{{ user.username }}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid var(--primary); box-shadow: var(--shadow-md);">
+                {% endif %}
+            </div>
+
+            <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem;">{{ user.get_full_name|default:user.username }}</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">@{{ user.username }} &bull; {{ user.email }}</p>
+
+            <span class="badge {% if profile.role == 'instructor' %}badge-success{% else %}badge-info{% endif %}" style="margin-bottom: 1.5rem; font-size: 0.85rem; padding: 0.5rem 1rem; border-radius: 20px;">
+                <i class="fa-solid {% if profile.role == 'instructor' %}fa-chalkboard-user{% else %}fa-user-graduate{% endif %}"></i> {{ profile.get_role_display }}
+            </span>
+
+            <div style="background: rgba(99, 102, 241, 0.05); border-radius: 12px; padding: 1rem; text-align: left; border: 1px dashed var(--border-color); margin-bottom: 1rem;">
+                <h4 style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 700;">Bio</h4>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5; margin: 0;">
+                    {{ profile.bio|default:"No bio provided yet. Update your details below." }}
+                </p>
+            </div>
+            
+            <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 1.25rem;">
+                <i class="fa-regular fa-calendar-days"></i> Joined: {{ profile.joined_date|date:"N j, Y" }}
+            </div>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 1.25rem; width: 100%;">
+                <a href="{% url 'logout' %}" class="btn btn-outline btn-logout" style="width: 100%; justify-content: center; border-radius: 12px; border: 1px solid var(--danger); color: var(--danger); background: transparent; padding: 0.75rem 1rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s ease;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout from Account
+                </a>
+            </div>
+        </div>
+
+        <!-- Student Academic & Personal Details Sidebar Card -->
+        {% if profile.role == 'student' %}
+            <div class="card" style="padding: 2rem;">
+                <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;"><i class="fa-solid fa-address-card" style="color: var(--primary);"></i> Student Credentials</h3>
+                
+                <div style="display: flex; flex-direction: column; gap: 1rem; text-align: left; font-size: 0.95rem;">
+                    {% if profile.phone_number %}
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 0.8rem; display: block; font-weight: 600;">Phone Number</span>
+                            <span style="color: var(--text-primary); font-weight: 500;"><i class="fa-solid fa-phone" style="color: var(--primary); margin-right: 0.5rem; font-size: 0.85rem;"></i> {{ profile.phone_number }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if profile.dob %}
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 0.8rem; display: block; font-weight: 600;">Date of Birth</span>
+                            <span style="color: var(--text-primary); font-weight: 500;"><i class="fa-solid fa-cake-candles" style="color: var(--primary); margin-right: 0.5rem; font-size: 0.85rem;"></i> {{ profile.dob|date:"N j, Y" }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if profile.father_name %}
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 0.8rem; display: block; font-weight: 600;">Father's Name</span>
+                            <span style="color: var(--text-primary); font-weight: 500;"><i class="fa-solid fa-user-tie" style="color: var(--primary); margin-right: 0.5rem; font-size: 0.85rem;"></i> {{ profile.father_name }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if profile.mother_name %}
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 0.8rem; display: block; font-weight: 600;">Mother's Name</span>
+                            <span style="color: var(--text-primary); font-weight: 500;"><i class="fa-solid fa-user-nurse" style="color: var(--primary); margin-right: 0.5rem; font-size: 0.85rem;"></i> {{ profile.mother_name }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if profile.current_class %}
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 0.8rem; display: block; font-weight: 600;">Current Class / Year</span>
+                            <span style="color: var(--text-primary); font-weight: 500;"><i class="fa-solid fa-chalkboard-user" style="color: var(--primary); margin-right: 0.5rem; font-size: 0.85rem;"></i> {{ profile.current_class }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if profile.school_name %}
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 0.8rem; display: block; font-weight: 600;">School Name</span>
+                            <span style="color: var(--text-primary); font-weight: 500;"><i class="fa-solid fa-school" style="color: var(--primary); margin-right: 0.5rem; font-size: 0.85rem;"></i> {{ profile.school_name }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if profile.marks_10 or profile.marks_12 %}
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; background: var(--bg-glass); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border-color);">
+                            {% if profile.marks_10 %}
+                                <div>
+                                    <span style="color: var(--text-muted); font-size: 0.75rem; display: block; font-weight: 600;">10th Marks</span>
+                                    <span style="color: var(--text-primary); font-weight: 700; font-size: 1.05rem;">{{ profile.marks_10 }}%</span>
+                                </div>
+                            {% endif %}
+                            {% if profile.marks_12 %}
+                                <div>
+                                    <span style="color: var(--text-muted); font-size: 0.75rem; display: block; font-weight: 600;">12th Marks</span>
+                                    <span style="color: var(--text-primary); font-weight: 700; font-size: 1.05rem;">{{ profile.marks_12 }}%</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    {% if profile.college_name %}
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 0.8rem; display: block; font-weight: 600;">College Name</span>
+                            <span style="color: var(--text-primary); font-weight: 500;"><i class="fa-solid fa-university" style="color: var(--primary); margin-right: 0.5rem; font-size: 0.85rem;"></i> {{ profile.college_name }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if profile.domain_of_graduation or profile.department %}
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 0.8rem; display: block; font-weight: 600;">Graduation Details</span>
+                            <span style="color: var(--text-primary); font-weight: 500;">
+                                <i class="fa-solid fa-graduation-cap" style="color: var(--primary); margin-right: 0.5rem; font-size: 0.85rem;"></i>
+                                {{ profile.domain_of_graduation }} {% if profile.department %}({{ profile.department }}){% endif %}
+                            </span>
+                        </div>
+                    {% endif %}
+
+                    {% if profile.specialization %}
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 0.8rem; display: block; font-weight: 600;">Specialization</span>
+                            <span style="color: var(--text-primary); font-weight: 500;"><i class="fa-solid fa-tags" style="color: var(--primary); margin-right: 0.5rem; font-size: 0.85rem;"></i> {{ profile.specialization }}</span>
+                        </div>
+                    {% endif %}
+
+                    {% if profile.address %}
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 0.8rem; display: block; font-weight: 600;">Address</span>
+                            <span style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.4;"><i class="fa-solid fa-location-dot" style="color: var(--primary); margin-right: 0.5rem; font-size: 0.85rem;"></i> {{ profile.address }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Main Content Panel -->
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+        {% if profile.role == 'student' %}
+            <div>
+                <h2 style="margin-bottom: 1.25rem; font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-solid fa-book-open" style="color: var(--primary);"></i> My Enrolled Courses</h2>
+                
+                <div class="grid-2">
+                    {% for enrollment in enrollments %}
+                        <div class="card card-hover" style="overflow: hidden; border: 1px solid var(--border-color); display: flex; flex-direction: column; height: 100%;">
+                            <div style="position: relative; height: 150px; overflow: hidden; background: var(--bg-glass);">
+                                {% if enrollment.course.thumbnail_url %}
+                                    <img src="{{ enrollment.course.thumbnail_url }}" alt="{{ enrollment.course.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                {% else %}
+                                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); display: flex; align-items: center; justify-content: center; color: white;">
+                                        <i class="fa-solid fa-graduation-cap" style="font-size: 3rem;"></i>
+                                    </div>
+                                {% endif %}
+                                <span class="badge badge-info" style="position: absolute; top: 1rem; left: 1rem;">{{ enrollment.course.category.name }}</span>
+                            </div>
+                            <div class="card-body" style="padding: 1.5rem; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between;">
+                                <div>
+                                    <h3 class="card-title" style="font-size: 1.15rem; margin-bottom: 0.75rem; font-weight: 700; line-height: 1.4;"><a href="{% url 'course_detail' enrollment.course.slug %}" style="color: var(--text-primary); text-decoration: none; transition: color 0.2s;">{{ enrollment.course.title }}</a></h3>
+                                    
+                                    <div style="margin: 1.25rem 0;">
+                                        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.5rem;">
+                                            <span style="color: var(--text-secondary);">Course Progress</span>
+                                            <span style="color: var(--text-primary);"><strong>{{ enrollment.progress_percent }}%</strong></span>
+                                        </div>
+                                        <div style="background: rgba(99, 102, 241, 0.1); height: 8px; border-radius: 4px; overflow: hidden;">
+                                            <div style="width: {{ enrollment.progress_percent }}%; background: var(--accent-gradient); height: 100%; border-radius: 4px; transition: width 0.3s ease;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <a href="{% url 'course_detail' enrollment.course.slug %}" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.65rem;">
+                                    <i class="fa-regular fa-circle-play"></i> Continue Learning
+                                </a>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="card" style="padding: 3rem 2rem; text-align: center; grid-column: span 2; border: 1px dashed var(--border-color); background: transparent;">
+                            <i class="fa-solid fa-graduation-cap" style="font-size: 3.5rem; color: var(--text-muted); margin-bottom: 1.25rem;"></i>
+                            <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 1.5rem;">You are not enrolled in any courses yet.</p>
+                            <a href="{% url 'course_list' %}" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Explore Course Catalogue</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <!-- Instructor Created Courses -->
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+                    <h2 style="font-size: 1.5rem; display: flex; align-items: center; gap: 0.5rem; margin: 0;"><i class="fa-solid fa-chalkboard" style="color: var(--primary);"></i> Courses You Teach</h2>
+                    <a href="{% url 'course_create' %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Create Course</a>
+                </div>
+
+                <div class="grid-2">
+                    {% for course in created_courses %}
+                        <div class="card card-hover" style="overflow: hidden; border: 1px solid var(--border-color); display: flex; flex-direction: column; height: 100%;">
+                            <div style="position: relative; height: 150px; overflow: hidden;">
+                                {% if course.thumbnail_url %}
+                                    <img src="{{ course.thumbnail_url }}" alt="{{ course.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                {% else %}
+                                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); display: flex; align-items: center; justify-content: center; color: white;">
+                                        <i class="fa-solid fa-chalkboard" style="font-size: 3rem;"></i>
+                                    </div>
+                                {% endif %}
+                                <span class="badge badge-info" style="position: absolute; top: 1rem; left: 1rem;">{{ course.category.name }}</span>
+                            </div>
+                            <div class="card-body" style="padding: 1.5rem; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between;">
+                                <div>
+                                    <h3 class="card-title" style="font-size: 1.15rem; margin-bottom: 0.5rem; font-weight: 700; line-height: 1.4;"><a href="{% url 'course_detail' course.slug %}" style="color: var(--text-primary); text-decoration: none;">{{ course.title }}</a></h3>
+                                    <p class="card-desc" style="color: var(--text-secondary); margin-bottom: 1.5rem;">{{ course.description|truncatewords:15 }}</p>
+                                </div>
+                                <a href="{% url 'course_detail' course.slug %}" class="btn btn-outline" style="width: 100%; justify-content: center; padding: 0.65rem;">
+                                    <i class="fa-solid fa-sliders"></i> Manage Course
+                                </a>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="card" style="padding: 3rem 2rem; text-align: center; grid-column: span 2; border: 1px dashed var(--border-color); background: transparent;">
+                            <i class="fa-solid fa-chalkboard-user" style="font-size: 3.5rem; color: var(--text-muted); margin-bottom: 1.25rem;"></i>
+                            <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 1.5rem;">You haven't created any courses yet.</p>
+                            <a href="{% url 'course_create' %}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Create Your First Course</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Edit Profile Form -->
+        <div class="card" style="padding: 2.25rem; border: 1px solid var(--border-color);">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.35rem; display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem;"><i class="fa-solid fa-user-gear" style="color: var(--primary);"></i> Update Profile Information</h3>
+            
+            <form method="POST" action="{% url 'profile' %}" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                {% csrf_token %}
+                
+                <!-- Section 1: Basic Information -->
+                <div>
+                    <h4 style="font-size: 1rem; color: var(--primary); font-weight: 700; margin-bottom: 1rem; border-left: 3px solid var(--primary); padding-left: 0.5rem;">Basic Details</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" style="font-weight: 600;">First Name</label>
+                            <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}" style="padding: 0.8rem 1rem;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" style="font-weight: 600;">Last Name</label>
+                            <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}" style="padding: 0.8rem 1rem;">
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" style="font-weight: 600;">Email Address</label>
+                            <input type="email" name="email" class="form-control" value="{{ user.email }}" style="padding: 0.8rem 1rem;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" style="font-weight: 600;">Phone Number</label>
+                            {{ form.phone_number }}
+                            {% for error in form.phone_number.errors %}
+                                <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.25rem;">
+                        <label class="form-label" style="font-weight: 600;">Upload Profile Image (Avatar)</label>
+                        <div style="display: flex; align-items: center; gap: 1.25rem; margin-top: 0.5rem; background: var(--bg-glass); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                            {% if profile.avatar %}
+                                <img id="avatar-preview" src="{{ profile.avatar.url }}" alt="Preview" style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary);">
+                            {% else %}
+                                <img id="avatar-preview" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=250&q=80" alt="Preview" style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary);">
+                            {% endif %}
+                            <div style="flex-grow: 1;">
+                                <input type="file" name="avatar" id="avatar-input" accept="image/*" style="font-size: 0.9rem; border: none; background: transparent; cursor: pointer;">
+                                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Supports JPG, PNG, or WEBP. Max size 2MB.</p>
+                            </div>
+                        </div>
+                        {% for error in form.avatar.errors %}
+                            <div class="error-msg" style="margin-top: 0.5rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" style="font-weight: 600;">Bio</label>
+                        {{ form.bio }}
+                        {% for error in form.bio.errors %}
+                            <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Section 2: Student Personal & Academic Details (Only visible to Students) -->
+                {% if profile.role == 'student' %}
+                    <div>
+                        <h4 style="font-size: 1rem; color: var(--primary); font-weight: 700; margin-bottom: 1rem; border-left: 3px solid var(--primary); padding-left: 0.5rem;">Personal Details</h4>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" style="font-weight: 600;">Date of Birth</label>
+                                {{ form.dob }}
+                                {% for error in form.dob.errors %}
+                                    <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" style="font-weight: 600;">Father's Name</label>
+                                {{ form.father_name }}
+                                {% for error in form.father_name.errors %}
+                                    <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+                            <div class="form-group" style="margin-bottom: 0; grid-column: span 2;">
+                                <label class="form-label" style="font-weight: 600;">Mother's Name</label>
+                                {{ form.mother_name }}
+                                {% for error in form.mother_name.errors %}
+                                    <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <label class="form-label" style="font-weight: 600;">Permanent Address</label>
+                            {{ form.address }}
+                            {% for error in form.address.errors %}
+                                <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <h4 style="font-size: 1rem; color: var(--primary); font-weight: 700; margin-bottom: 1rem; border-left: 3px solid var(--primary); padding-left: 0.5rem; margin-top: 1.5rem;">Academic Details</h4>
+
+                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" style="font-weight: 600;">School Name</label>
+                                {{ form.school_name }}
+                                {% for error in form.school_name.errors %}
+                                    <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" style="font-weight: 600;">10th Marks (%)</label>
+                                {{ form.marks_10 }}
+                                {% for error in form.marks_10.errors %}
+                                    <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" style="font-weight: 600;">12th Marks (%)</label>
+                                {{ form.marks_12 }}
+                                {% for error in form.marks_12.errors %}
+                                    <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" style="font-weight: 600;">College / University Name</label>
+                                {{ form.college_name }}
+                                {% for error in form.college_name.errors %}
+                                    <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" style="font-weight: 600;">Graduation Domain</label>
+                                {{ form.domain_of_graduation }}
+                                {% for error in form.domain_of_graduation.errors %}
+                                    <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" style="font-weight: 600;">Department</label>
+                                {{ form.department }}
+                                {% for error in form.department.errors %}
+                                    <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" style="font-weight: 600;">Specialization</label>
+                                {{ form.specialization }}
+                                {% for error in form.specialization.errors %}
+                                    <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-bottom: 0;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label" style="font-weight: 600;">Current Class / Sem</label>
+                                {{ form.current_class }}
+                                {% for error in form.current_class.errors %}
+                                    <div class="error-msg" style="margin-top: 0.25rem;"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div style="border-top: 1px solid var(--border-color); padding-top: 1.5rem; margin-top: 1rem;">
+                    <button type="submit" class="btn btn-primary" style="padding: 0.85rem 2rem; font-weight: 600; box-shadow: var(--shadow-md);">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Profile Details
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Live image preview functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const avatarInput = document.getElementById('avatar-input');
+        const avatarPreview = document.getElementById('avatar-preview');
+        
+        if (avatarInput && avatarPreview) {
+            avatarInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        avatarPreview.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
